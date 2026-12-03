@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' file: blob: https:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:;" />
+  <title>VLC-Style Player</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- main layout -->
+    <main class="layout">
+      <section class="stage-wrap">
+        <div class="stage" id="stage" data-ar="fit">
+          <div class="frame" id="frame">
+            <video id="video" preload="metadata" playsinline></video>
+          </div>
+
+          <!-- empty state -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-cone" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="72" height="72">
+                <path d="M32 6 L54 58 L10 58 Z" fill="#f57c00" />
+                <path d="M26 34 L44 44 L24 50 Z" fill="#141414" />
+              </svg>
+            </div>
+            <h1>No media loaded</h1>
+            <p>Drag &amp; drop a video here, or open one from your computer.</p>
+            <div class="empty-actions">
+              <button class="btn primary" id="emptyOpen">Open File</button>
+              <button class="btn" id="emptyFolder">Open Folder</button>
+            </div>
+            <p class="hint">Plays formats supported by Chromium (MP4/H.264, WebM, Ogg and more).</p>
+          </div>
+
+          <!-- drop overlay -->
+          <div class="drop-overlay" id="dropOverlay"><div class="drop-inner">Drop files to play</div></div>
+
+          <!-- on-screen display -->
+          <div class="osd" id="osd" role="status" aria-live="polite"></div>
+
+          <!-- controls -->
+          <div class="controls" id="controls">
+            <div class="seek-row">
+              <span class="time" id="curTime">00:00</span>
+              <input type="range" id="seek" class="seek" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+              <span class="time" id="durTime">00:00</span>
+            </div>
+            <div class="btn-row">
+              <div class="group left">
+                <button class="icon-btn" id="btnPlay" title="Play / Pause (Space)" aria-label="Play or pause">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><path id="playIcon" d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn" id="btnPrev" title="Previous (Ctrl+←)" aria-label="Previous">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6h2v12H6zM20 6l-10 6 10 6z" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn" id="btnStop" title="Stop (Ctrl+Shift+S)" aria-label="Stop">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn" id="btnNext" title="Next (Ctrl+→)" aria-label="Next">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M16 6h2v12h-2zM4 6l10 6-10 6z" fill="currentColor"/></svg>
+                </button>
+              </div>
+
+              <div class="group center">
+                <button class="icon-btn" id="btnMute" title="Mute (Ctrl+M)" aria-label="Mute">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path id="volIcon" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/></svg>
+                </button>
+                <input type="range" id="volume" class="vol" min="0" max="1" step="0.01" value="1" aria-label="Volume" />
+                <span class="vol-val" id="volVal">100%</span>
+              </div>
+
+              <div class="group right">
+                <button class="text-btn" id="btnSpeed" title="Playback speed ( [ / ] )">1.0×</button>
+                <button class="icon-btn text-cc" id="btnSub" title="Subtitles (V)" aria-label="Subtitles">CC</button>
+                <button class="icon-btn" id="btnSnapshot" title="Snapshot (S)" aria-label="Snapshot">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 3l-1.8 2H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn text-cc" id="btnEQ" title="Equalizer (Ctrl+E)" aria-label="Equalizer">EQ</button>
+                <button class="icon-btn" id="btnAspect" title="Aspect ratio" aria-label="Aspect ratio">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 5h18v14H3V5zm2 2v10h14V7H5z" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn" id="btnLoop" title="Repeat (L)" aria-label="Repeat mode">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn" id="btnShuffle" title="Shuffle (R)" aria-label="Shuffle">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M17 3l4 4-4 4V8h-2.5l-2.4 2.7-1.4-1.6L13.9 6H17V3zM3 6h4.6l2.2 2.5-1.3 1.5L6.9 8H3V6zm14 9l4 4-4 4v-3h-3.1l-2.3-2.6 1.4-1.6L15 18h2v-3zM3 16h3.9l2.6-3 1.3 1.5L7.6 18H3v-2z" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn" id="btnPlaylist" title="Playlist (Ctrl+L)" aria-label="Playlist">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn" id="btnFull" title="Fullscreen (F11)" aria-label="Fullscreen">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 0h2v6h-6v-2h4v-4z" fill="currentColor"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- playlist sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sb-head">
+          <span class="sb-title">Playlist</span>
+          <div class="sb-actions">
+            <button class="sb-btn" id="sbAdd" title="Add files">＋</button>
+            <button class="sb-btn" id="sbAddFolder" title="Add folder">📁</button>
+            <button class="sb-btn" id="sbClear" title="Clear playlist">🗑</button>
+            <button class="sb-btn" id="sbClose" title="Close playlist">✕</button>
+          </div>
+        </div>
+        <ul class="playlist" id="playlist"></ul>
+        <div class="sb-foot" id="sbFoot">0 items</div>
+      </aside>
+    </main>
+
+    <!-- speed popover -->
+    <div class="popover" id="speedMenu" hidden>
+      <div class="pop-head">Playback Speed</div>
+      <div class="pop-list" id="speedList"></div>
+    </div>
+
+    <!-- aspect popover -->
+    <div class="popover" id="aspectMenu" hidden>
+      <div class="pop-head">Aspect Ratio</div>
+      <div class="pop-list" id="aspectList"></div>
+    </div>
+
+    <!-- subtitle popover -->
+    <div class="popover" id="subMenu" hidden>
+      <div class="pop-head">Subtitles</div>
+      <div class="pop-list" id="subList"></div>
+    </div>
+
+    <!-- equalizer panel -->
+    <div class="eq-panel" id="eqPanel" hidden>
+      <div class="eq-head">
+        <span>Equalizer</span>
+        <div class="eq-head-actions">
+          <label class="eq-toggle"><input type="checkbox" id="eqEnable" /> Enabled</label>
+          <select id="eqPreset" class="eq-select"></select>
+          <button class="btn small" id="eqReset">Reset</button>
+          <button class="sb-btn" id="eqClose" title="Close">✕</button>
+        </div>
+      </div>
+      <div class="eq-band-labels" id="eqLabels"></div>
+      <div class="eq-bands" id="eqBands"></div>
+    </div>
+
+    <!-- shortcuts / about modal -->
+    <div class="modal" id="modal" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <span id="modalTitle">Info</span>
+          <button class="sb-btn" id="modalClose">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

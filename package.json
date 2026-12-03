@@ -1,0 +1,67 @@
+{
+  "name": "vlc-style-player",
+  "productName": "VLC-Style Player",
+  "version": "1.0.0",
+  "description": "A VLC-inspired media player with playlist, subtitles, equalizer, snapshots and more, built with Electron.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "dist": "electron-builder --win",
+    "pack": "electron-builder --win --dir"
+  },
+  "keywords": [
+    "video",
+    "player",
+    "vlc",
+    "electron",
+    "media",
+    "playlist"
+  ],
+  "author": "OpenCode User",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.vlcstyle.player",
+    "productName": "VLC-Style Player",
+    "copyright": "Copyright © 2026",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "index.html",
+      "style.css",
+      "script.js",
+      "main.js",
+      "preload.js",
+      "package.json",
+      "assets/icon.ico",
+      "assets/icon.png"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "VLC-Style-Player-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "VLC-Style Player",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
